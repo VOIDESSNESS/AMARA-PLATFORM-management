@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMARA Command — Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'DM Sans',sans-serif;font-size:13px;
+  --bg:#03050C;--bg2:#050810;--bg3:#080C18;
+  --card:rgba(255,255,255,0.032);--card2:rgba(255,255,255,0.058);
+  --b:rgba(255,255,255,0.065);--bg:#03050C;
+  --ba:rgba(245,158,11,0.25);
+  --gold:#F59E0B;--gold-d:#B45309;--gold-s:rgba(245,158,11,0.1);
+  --blue:#00B4FF;--blue-d:#0077AA;--blue-s:rgba(0,180,255,0.1);
+  --green:#00E5A0;--green-d:#00A370;--green-s:rgba(0,229,160,0.1);
+  --red:#EF4444;--red-s:rgba(239,68,68,0.1);
+  --violet:#8B5CF6;--violet-s:rgba(139,92,246,0.1);
+  --tp:#EEF2FF;--ts:#94A3B8;--tm:#475569;
+  --fd:'Bebas Neue',sans-serif;--fm:'JetBrains Mono',monospace;
+  background:var(--bg);color:var(--tp);display:flex;flex-direction:column;
+}
+
+#cmd-layout{display:flex;height:100%;overflow:hidden}
+
+/* SIDEBAR */
+#cmd-sidebar{width:210px;flex-shrink:0;background:var(--bg2);
+  border-right:1px solid var(--b);display:flex;flex-direction:column}
+.sb-brand{padding:16px 18px 12px;border-bottom:1px solid var(--b)}
+.sb-logo{font-family:var(--fd);font-size:22px;letter-spacing:3px;color:var(--gold)}
+.sb-sub{font-family:var(--fm);font-size:8px;letter-spacing:2px;color:var(--tm);
+  text-transform:uppercase;margin-top:2px}
+.sb-badge{display:inline-block;margin-top:6px;background:var(--gold-s);
+  border:1px solid var(--ba);border-radius:4px;padding:2px 8px;
+  font-family:var(--fm);font-size:9px;color:var(--gold);letter-spacing:1px}
+.nav-sec{padding:12px 10px 4px}
+.nav-sec-lbl{font-family:var(--fm);font-size:8px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--tm);padding:0 8px;margin-bottom:5px}
+.nv{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;
+  cursor:pointer;transition:all 0.2s;margin-bottom:2px}
+.nv:hover{background:var(--card2)}
+.nv.active{background:var(--gold-s);border:1px solid rgba(245,158,11,0.15)}
+.nv-icon{font-size:15px;width:20px;text-align:center}
+.nv-lbl{font-size:12px;color:var(--ts);transition:color 0.2s}
+.nv.active .nv-lbl{color:var(--gold)}
+.nv-badge{margin-left:auto;font-family:var(--fm);font-size:9px;
+  padding:1px 6px;border-radius:8px;min-width:18px;text-align:center}
+.nb-red{background:var(--red);color:#fff}
+.nb-gold{background:var(--gold);color:#000}
+.sb-footer{margin-top:auto;padding:12px 16px;border-top:1px solid var(--b)}
+.exec-info{display:flex;align-items:center;gap:10px}
+.exec-av{width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold-d));
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.exec-name{font-size:12px;color:var(--tp);font-weight:600}
+.exec-role{font-family:var(--fm);font-size:9px;color:var(--gold);letter-spacing:1px}
+.exec-loc{font-family:var(--fm);font-size:8px;color:var(--tm);margin-top:2px}
+
+/* TOP BAR */
+#cmd-topbar{height:52px;display:flex;align-items:center;padding:0 20px;gap:0;
+  border-bottom:1px solid var(--b);background:var(--bg2);flex-shrink:0}
+.tb-kpi{display:flex;flex-direction:column;padding:0 16px;border-right:1px solid var(--b)}
+.tb-kpi:last-of-type{border-right:none}
+.tb-lbl{font-family:var(--fm);font-size:7.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm)}
+.tb-val{font-family:var(--fd);font-size:20px;letter-spacing:1px;line-height:1.1}
+.tv-gold{color:var(--gold)}.tv-blue{color:var(--blue)}.tv-green{color:var(--green)}.tv-red{color:var(--red)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-clock{font-family:var(--fm);font-size:13px;color:var(--tp);letter-spacing:1px}
+.tb-nexus{display:flex;align-items:center;gap:6px;padding:4px 12px;
+  background:var(--green-s);border:1px solid rgba(0,229,160,0.25);border-radius:6px}
+.tn-dot{width:7px;height:7px;border-radius:50%;background:var(--green);
+  animation:nx 1.8s ease-in-out infinite}
+@keyframes nx{0%,100%{opacity:1}50%{opacity:0.4}}
+.tn-txt{font-family:var(--fm);font-size:9px;color:var(--green);letter-spacing:1px}
+.tb-btn{height:28px;padding:0 12px;border-radius:6px;border:1px solid var(--b);
+  background:var(--card);font-family:var(--fm);font-size:9px;letter-spacing:1px;
+  color:var(--ts);cursor:pointer;transition:all 0.2s;text-transform:uppercase}
+.tb-btn:hover{background:var(--card2);color:var(--gold);border-color:var(--ba)}
+
+/* MAIN */
+#cmd-main{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
+#cmd-main::-webkit-scrollbar{width:4px}
+#cmd-main::-webkit-scrollbar-thumb{background:var(--gold-d);border-radius:2px}
+.view{display:none}.view.active{display:block}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--b);border-radius:12px;
+  padding:16px;position:relative;overflow:hidden;transition:border-color 0.2s}
+.card:hover{border-color:rgba(245,158,11,0.12)}
+.cs{position:absolute;top:0;left:16px;right:16px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:0;transition:opacity 0.3s}
+.card:hover .cs{opacity:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sh-t{font-family:var(--fm);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--ts)}
+.sh-a{font-family:var(--fm);font-size:9px;color:var(--gold);cursor:pointer;letter-spacing:1px}
+
+/* KPI BIG */
+.kpi{background:var(--card);border:1px solid var(--b);border-radius:12px;
+  padding:14px;position:relative;overflow:hidden;transition:all 0.2s}
+.kpi:hover{border-color:rgba(245,158,11,0.15);background:var(--card2)}
+.kpi-lbl{font-family:var(--fm);font-size:8px;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--tm);margin-bottom:5px}
+.kpi-val{font-family:var(--fd);font-size:30px;letter-spacing:1px;line-height:1;margin-bottom:3px}
+.kpi-sub{font-size:10px;color:var(--tm);line-height:1.4}
+.kpi-trend{font-family:var(--fm);font-size:9px;margin-top:5px}
+.kt-up{color:var(--green)}.kt-dn{color:var(--red)}.kt-na{color:var(--ts)}
+.kpi-top-bar{position:absolute;top:0;left:0;right:0;height:2px}
+
+/* CHART WRAPS */
+.cw{background:var(--card);border:1px solid var(--b);border-radius:12px;padding:14px}
+.cw-t{font-family:var(--fm);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--ts);margin-bottom:3px}
+.cw-s{font-size:10px;color:var(--tm);margin-bottom:12px}
+.ch{position:relative}
+
+/* DATA ROWS */
+.dr{display:flex;align-items:center;justify-content:space-between;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.dr:last-child{border-bottom:none}
+.drl{font-size:12px;color:var(--ts)}.drv{font-family:var(--fm);font-size:12px;font-weight:500}
+.dv-g{color:var(--gold)}.dv-b{color:var(--blue)}.dv-gr{color:var(--green)}.dv-r{color:var(--red)}
+
+/* PROGRESS BARS */
+.prog-row{margin-bottom:12px}
+.prog-label{display:flex;justify-content:space-between;margin-bottom:5px}
+.pl-name{font-size:12px;color:var(--ts)}
+.pl-val{font-family:var(--fm);font-size:10px;color:var(--gold)}
+.prog-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 2s ease}
+.pf-gold{background:linear-gradient(90deg,var(--gold-d),var(--gold))}
+.pf-green{background:linear-gradient(90deg,var(--green-d),var(--green))}
+.pf-blue{background:linear-gradient(90deg,var(--blue-d),var(--blue))}
+
+/* SPEC TABLE */
+.st{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.st thead,.st tbody,.st tr{display:table;width:100%;table-layout:fixed}
+.st th{font-family:var(--fm);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--tm);padding:8px 12px;text-align:left;border-bottom:1px solid var(--b);white-space:nowrap}
+.st td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,0.03);
+  color:var(--ts);vertical-align:middle}
+.st tr:hover td{background:rgba(255,255,255,0.02)}
+.st .hl{color:var(--tp);font-weight:500}
+.st .mono{font-family:var(--fm);font-size:10px}
+.pill{font-family:var(--fm);font-size:8px;padding:2px 7px;border-radius:4px;display:inline-block;white-space:nowrap}
+.pill-g{background:var(--green-s);color:var(--green);border:1px solid rgba(0,229,160,0.2)}
+.pill-gold{background:var(--gold-s);color:var(--gold);border:1px solid rgba(245,158,11,0.2)}
+.pill-r{background:var(--red-s);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.pill-b{background:var(--blue-s);color:var(--blue);border:1px solid rgba(0,180,255,0.2)}
+
+/* CALLOUT */
+.co{border-radius:10px;padding:12px 16px;position:relative}
+.co::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+.co-gold{background:var(--gold-s);border:1px solid rgba(245,158,11,0.18)}.co-gold::before{background:var(--gold)}
+.co-green{background:var(--green-s);border:1px solid rgba(0,229,160,0.18)}.co-green::before{background:var(--green)}
+.co-blue{background:var(--blue-s);border:1px solid rgba(0,180,255,0.18)}.co-blue::before{background:var(--blue)}
+.co-red{background:var(--red-s);border:1px solid rgba(239,68,68,0.18)}.co-red::before{background:var(--red)}
+.co-lbl{font-family:var(--fm);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.co-gold .co-lbl{color:var(--gold)}.co-green .co-lbl{color:var(--green)}
+.co-blue .co-lbl{color:var(--blue)}.co-red .co-lbl{color:var(--red)}
+.co-txt{font-size:12px;color:var(--ts);line-height:1.65}.co-txt strong{color:var(--tp)}
+
+/* EXPORT CARDS */
+.exp-card{background:var(--card);border:1px solid var(--b);border-radius:10px;padding:14px;
+  transition:border-color 0.2s}
+.exp-card:hover{border-color:var(--ba)}
+.ec-flag{font-size:24px;margin-bottom:8px}
+.ec-name{font-family:var(--fd);font-size:18px;letter-spacing:1px;color:var(--tp);margin-bottom:4px}
+.ec-mw{font-family:var(--fd);font-size:28px;color:var(--gold);line-height:1;margin-bottom:2px}
+.ec-rev{font-family:var(--fm);font-size:10px;color:var(--green);margin-bottom:8px}
+.ec-bar{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden;margin-bottom:8px}
+.ec-fill{height:100%;border-radius:2px}
+.ec-sla{font-family:var(--fm);font-size:9px}
+
+/* TOAST */
+#cmd-toast{position:fixed;bottom:20px;right:20px;background:var(--bg2);
+  border:1px solid rgba(245,158,11,0.3);border-radius:10px;padding:10px 16px;
+  font-family:var(--fm);font-size:11px;color:var(--gold);
+  transform:translateX(120%);transition:transform 0.3s;z-index:200}
+#cmd-toast.show{transform:translateX(0)}
+
+/* REPORT MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);display:none;align-items:center;
+  justify-content:center;z-index:100}
+.modal-ov.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--b);border-radius:16px;
+  padding:24px;width:480px;animation:mi 0.3s cubic-bezier(0.175,0.885,0.32,1.275)}
+@keyframes mi{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
+.mb-title{font-family:var(--fd);font-size:26px;letter-spacing:2px;color:var(--tp);margin-bottom:16px}
+.mb-row{display:flex;align-items:center;gap:10px;padding:10px;
+  background:var(--card);border:1px solid var(--b);border-radius:8px;margin-bottom:8px;cursor:pointer;
+  transition:border-color 0.2s}
+.mb-row:hover{border-color:var(--ba)}
+.mb-icon{font-size:20px}
+.mb-lbl{font-size:13px;color:var(--tp);font-weight:500}
+.mb-sub{font-size:11px;color:var(--tm);margin-top:1px}
+.mb-arrow{margin-left:auto;color:var(--gold);font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="cmd-layout">
+
+<!-- SIDEBAR -->
+<div id="cmd-sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">AMARA</div>
+    <div class="sb-sub">Command Platform</div>
+    <div class="sb-badge">MANAGEMENT INTERFACE</div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-sec-lbl">Overview</div>
+    <div class="nv active" data-view="overview"><span class="nv-icon">🌐</span><span class="nv-lbl">Command Centre</span></div>
+    <div class="nv" data-view="grid"><span class="nv-icon">⚡</span><span class="nv-lbl">Grid & Generation</span></div>
+    <div class="nv" data-view="financial"><span class="nv-icon">💹</span><span class="nv-lbl">Financial</span></div>
+    <div class="nv" data-view="environment"><span class="nv-icon">🌱</span><span class="nv-lbl">Environmental</span></div>
+    <div class="nv" data-view="staff"><span class="nv-icon">👥</span><span class="nv-lbl">Staff & Operations</span></div>
+    <div class="nv" data-view="export"><span class="nv-icon">🌍</span><span class="nv-lbl">Export & Trade</span></div>
+    <div class="nv" data-view="strategic"><span class="nv-icon">🔮</span><span class="nv-lbl">Strategic Intel</span></div>
+  </div>
+
+  <div class="nav-sec">
+    <div class="nav-sec-lbl">Governance</div>
+    <div class="nv" data-view="overview" onclick="toast('Board portal opening...')">
+      <span class="nv-icon">📄</span><span class="nv-lbl">Investor Reports</span>
+    </div>
+    <div class="nv" data-view="overview" onclick="toast('Phase tracker loaded')">
+      <span class="nv-icon">📋</span><span class="nv-lbl">Phase Tracker</span>
+      <span class="nv-badge nb-gold">P1</span>
+    </div>
+    <div class="nv" data-view="overview" onclick="toast('Security audit log accessed')">
+      <span class="nv-icon">🔐</span><span class="nv-lbl">Security Audit</span>
+      <span class="nv-badge nb-red">2</span>
+    </div>
+  </div>
+
+  <div class="sb-footer">
+    <div class="exec-info">
+      <div class="exec-av">DG</div>
+      <div>
+        <div class="exec-name">Director General</div>
+        <div class="exec-role">AC-ABJ-CMD-000001</div>
+        <div class="exec-loc">📍 AMARA Command Centre, Abuja</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div id="cmd-main-area" style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+
+  <!-- TOP BAR -->
+  <div id="cmd-topbar">
+    <div class="tb-kpi">
+      <span class="tb-lbl">Live Generation</span>
+      <span class="tb-val tv-gold" id="live-mw">9,847 MW</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">Today's Revenue</span>
+      <span class="tb-val tv-gold" id="live-rev">₦18.4B</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">Active Consumers</span>
+      <span class="tb-val tv-blue">2.1M</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">Export (MW)</span>
+      <span class="tb-val tv-green">1,240</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">Grid Uptime</span>
+      <span class="tb-val tv-green">99.97%</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">CO2 Offset Today</span>
+      <span class="tb-val tv-green">204K t</span>
+    </div>
+    <div class="tb-kpi">
+      <span class="tb-lbl">Smart Terminals</span>
+      <span class="tb-val tv-blue">15M</span>
+    </div>
+    <div class="tb-right">
+      <span class="tb-clock" id="cmd-clock">12:00:00</span>
+      <div class="tb-nexus"><div class="tn-dot"></div><span class="tn-txt">NEXUS ACTIVE</span></div>
+      <button class="tb-btn" id="btn-report">Generate Report ▾</button>
+    </div>
+  </div>
+
+  <!-- VIEWS -->
+  <div id="cmd-main">
+
+    <!-- ── COMMAND CENTRE OVERVIEW ── -->
+    <div id="v-overview" class="view active">
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;margin-bottom:14px">
+
+        <!-- National Grid SVG Map -->
+        <div class="card" style="padding:16px">
+          <div class="cs"></div>
+          <div class="sh">
+            <span class="sh-t">National Grid — Live Node Status</span>
+            <span style="font-family:var(--fm);font-size:9px;color:var(--green)">● ALL SYSTEMS NOMINAL</span>
+          </div>
+          <svg viewBox="0 0 560 380" style="width:100%;max-height:300px;display:block">
+            <defs>
+              <filter id="gn"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              <radialGradient id="gmap-bg" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="rgba(0,20,40,0.5)"/>
+                <stop offset="100%" stop-color="rgba(3,5,12,0.2)"/>
+              </radialGradient>
+            </defs>
+            <rect width="560" height="380" fill="url(#gmap-bg)" rx="8"/>
+            <!-- Grid texture -->
+            <defs><pattern id="gridp" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(245,158,11,0.04)" stroke-width="1"/>
+            </pattern></defs>
+            <rect width="560" height="380" fill="url(#gridp)" rx="8"/>
+            <!-- Zone labels -->
+            <text x="80" y="72" fill="rgba(245,158,11,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">NORTH-WEST</text>
+            <text x="360" y="72" fill="rgba(245,158,11,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">NORTH-EAST</text>
+            <text x="230" y="175" fill="rgba(0,180,255,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">NORTH-CENTRAL</text>
+            <text x="55" y="295" fill="rgba(0,229,160,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">SOUTH-WEST</text>
+            <text x="380" y="295" fill="rgba(0,229,160,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">SOUTH-EAST</text>
+            <text x="240" y="355" fill="rgba(0,229,160,0.15)" font-size="10" font-family="JetBrains Mono,monospace" letter-spacing="1">SOUTH-SOUTH</text>
+
+            <!-- TX BACKBONE LINES -->
+            <line x1="225" y1="104" x2="275" y2="195" stroke="rgba(0,180,255,0.4)" stroke-width="2"/>
+            <line x1="115" y1="88" x2="225" y2="104" stroke="rgba(0,180,255,0.3)" stroke-width="1.8"/>
+            <line x1="425" y1="92" x2="225" y2="104" stroke="rgba(0,180,255,0.25)" stroke-width="1.6"/>
+            <line x1="305" y1="155" x2="225" y2="104" stroke="rgba(0,180,255,0.28)" stroke-width="1.5"/>
+            <line x1="275" y1="195" x2="148" y2="298" stroke="rgba(0,229,160,0.5)" stroke-width="2.2"/>
+            <line x1="275" y1="195" x2="384" y2="278" stroke="rgba(0,229,160,0.45)" stroke-width="2"/>
+            <line x1="148" y1="298" x2="315" y2="348" stroke="rgba(0,229,160,0.42)" stroke-width="2"/>
+            <line x1="315" y1="348" x2="384" y2="278" stroke="rgba(0,229,160,0.38)" stroke-width="1.8"/>
+            <!-- Power flow dots animation -->
+            <circle r="3" fill="rgba(0,229,160,0.8)"><animateMotion dur="3s" repeatCount="indefinite"><mpath href="#path-main"/></animateMotion></circle>
+            <path id="path-main" d="M275,195 L148,298 L315,348" fill="none" stroke="none"/>
+            <!-- EXPORT LINES -->
+            <line x1="440" y1="200" x2="530" y2="170" stroke="rgba(245,158,11,0.35)" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <line x1="440" y1="220" x2="530" y2="240" stroke="rgba(245,158,11,0.3)" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text x="448" y="162" fill="rgba(245,158,11,0.7)" font-size="9" font-family="JetBrains Mono,monospace">→ Benin/Togo</text>
+            <text x="448" y="248" fill="rgba(245,158,11,0.7)" font-size="9" font-family="JetBrains Mono,monospace">→ Niger/Chad</text>
+
+            <!-- FCT COMMAND (largest node) -->
+            <circle cx="275" cy="195" r="22" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.7)" stroke-width="2" filter="url(#gn)"/>
+            <circle cx="275" cy="195" r="9" fill="#F59E0B"/>
+            <text x="300" y="192" fill="#F59E0B" font-size="11" font-family="JetBrains Mono,monospace" font-weight="bold">FCT COMMAND</text>
+            <text x="300" y="204" fill="rgba(245,158,11,0.65)" font-size="9" font-family="JetBrains Mono,monospace">AMARA NEXUS HQ</text>
+
+            <!-- LAGOS HUB -->
+            <circle cx="148" cy="298" r="16" fill="rgba(0,229,160,0.1)" stroke="rgba(0,229,160,0.65)" stroke-width="2" filter="url(#gn)"/>
+            <circle cx="148" cy="298" r="7" fill="#00E5A0"/>
+            <text x="168" y="295" fill="#00E5A0" font-size="10" font-family="JetBrains Mono,monospace" font-weight="bold">LAGOS MEGA</text>
+            <text x="168" y="306" fill="rgba(0,229,160,0.6)" font-size="9" font-family="JetBrains Mono,monospace">3,240 MW · 74%</text>
+
+            <!-- KANO HUB -->
+            <circle cx="225" cy="104" r="13" fill="rgba(0,180,255,0.08)" stroke="rgba(0,180,255,0.6)" stroke-width="1.8"/>
+            <circle cx="225" cy="104" r="6" fill="#00B4FF"/>
+            <text x="242" y="102" fill="#00B4FF" font-size="10" font-family="JetBrains Mono,monospace">KANO HUB</text>
+            <text x="242" y="113" fill="rgba(0,180,255,0.6)" font-size="8.5" font-family="JetBrains Mono,monospace">1,440 MW · 81%</text>
+
+            <!-- SOKOTO -->
+            <circle cx="115" cy="88" r="11" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.45)" stroke-width="1.5"/>
+            <circle cx="115" cy="88" r="5" fill="#F59E0B"/>
+            <text x="130" y="86" fill="rgba(245,158,11,0.9)" font-size="9.5" font-family="JetBrains Mono,monospace">SOKOTO</text>
+            <text x="130" y="97" fill="rgba(245,158,11,0.55)" font-size="8" font-family="JetBrains Mono,monospace">Solar Primary</text>
+
+            <!-- MAIDUGURI -->
+            <circle cx="425" cy="92" r="11" fill="rgba(0,180,255,0.08)" stroke="rgba(0,180,255,0.45)" stroke-width="1.5"/>
+            <circle cx="425" cy="92" r="5" fill="#00B4FF"/>
+            <text x="370" y="82" fill="rgba(0,180,255,0.85)" font-size="9.5" font-family="JetBrains Mono,monospace">MAIDUGURI</text>
+            <text x="375" y="93" fill="rgba(0,180,255,0.55)" font-size="8" font-family="JetBrains Mono,monospace">Wind + Solar</text>
+
+            <!-- JOS -->
+            <circle cx="305" cy="155" r="10" fill="rgba(0,229,160,0.07)" stroke="rgba(0,229,160,0.4)" stroke-width="1.5"/>
+            <circle cx="305" cy="155" r="4.5" fill="#00E5A0"/>
+            <text x="318" y="153" fill="rgba(0,229,160,0.85)" font-size="9" font-family="JetBrains Mono,monospace">JOS PLATEAU</text>
+
+            <!-- PORT HARCOURT -->
+            <circle cx="315" cy="348" r="13" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.55)" stroke-width="1.8"/>
+            <circle cx="315" cy="348" r="6" fill="#3B82F6"/>
+            <text x="282" y="365" fill="#3B82F6" font-size="9.5" font-family="JetBrains Mono,monospace">PORT HARCOURT</text>
+            <text x="284" y="376" fill="rgba(59,130,246,0.6)" font-size="8" font-family="JetBrains Mono,monospace">Gas Hub · 1,890 MW</text>
+
+            <!-- ENUGU -->
+            <circle cx="384" cy="278" r="11" fill="rgba(0,180,255,0.07)" stroke="rgba(0,180,255,0.4)" stroke-width="1.5"/>
+            <circle cx="384" cy="278" r="5" fill="#00B4FF"/>
+            <text x="344" y="270" fill="rgba(0,180,255,0.85)" font-size="9" font-family="JetBrains Mono,monospace">ENUGU</text>
+
+            <!-- Export node -->
+            <circle cx="440" cy="210" r="8" fill="rgba(245,158,11,0.07)" stroke="rgba(245,158,11,0.3)" stroke-width="1"/>
+            <circle cx="440" cy="210" r="3.5" fill="rgba(245,158,11,0.6)"/>
+            <text x="393" y="208" fill="rgba(245,158,11,0.6)" font-size="8" font-family="JetBrains Mono,monospace">EXPORT NODE</text>
+            <text x="393" y="218" fill="rgba(245,158,11,0.5)" font-size="7.5" font-family="JetBrains Mono,monospace">1,240 MW</text>
+
+            <rect width="560" height="380" fill="none" stroke="rgba(245,158,11,0.08)" stroke-width="1" rx="8"/>
+          </svg>
+        </div>
+
+        <!-- Right column — KPIs and zone cards -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="g2" style="gap:10px">
+            <div class="kpi"><div class="kpi-top-bar" style="background:var(--gold)"></div>
+              <div class="kpi-lbl">Total MW Live</div>
+              <div class="kpi-val tv-gold" id="live-mw2">9,847</div>
+              <div class="kpi-sub">of 10,000 MW Phase 1 target</div>
+              <div class="kpi-trend kt-up">↑ 98.5% target</div>
+            </div>
+            <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div>
+              <div class="kpi-lbl">Revenue Today</div>
+              <div class="kpi-val tv-green">₦18.4B</div>
+              <div class="kpi-sub">vs ₦17.1B target</div>
+              <div class="kpi-trend kt-up">↑ +7.6% above target</div>
+            </div>
+            <div class="kpi"><div class="kpi-top-bar" style="background:var(--blue)"></div>
+              <div class="kpi-lbl">Smart Terminals</div>
+              <div class="kpi-val tv-blue">15M</div>
+              <div class="kpi-sub">deployed nationwide</div>
+              <div class="kpi-trend kt-up">↑ 30% of 50M target</div>
+            </div>
+            <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div>
+              <div class="kpi-lbl">Grid Uptime YTD</div>
+              <div class="kpi-val tv-green">99.97%</div>
+              <div class="kpi-sub">vs 99.5% SLA target</div>
+              <div class="kpi-trend kt-up">↑ Exceeding SLA</div>
+            </div>
+          </div>
+
+          <div class="card"><div class="cs"></div>
+            <div class="sh"><span class="sh-t">Zone Status — Live</span></div>
+            <div class="dr"><span class="drl">South-West (Lagos)</span><span class="drv dv-gr">3,240 MW · 98.2%</span></div>
+            <div class="dr"><span class="drl">North-Central (FCT)</span><span class="drv dv-gr">2,110 MW · 99.1%</span></div>
+            <div class="dr"><span class="drl">South-South (PH)</span><span class="drv dv-gr">1,890 MW · 97.8%</span></div>
+            <div class="dr"><span class="drl">North-West (Kano)</span><span class="drv" style="color:var(--gold)">1,440 MW · 94.2% ⚠</span></div>
+            <div class="dr"><span class="drl">South-East (Enugu)</span><span class="drv dv-gr">820 MW · 96.4%</span></div>
+            <div class="dr" style="border-bottom:none"><span class="drl">North-East (Maiduguri)</span><span class="drv dv-b">347 MW · 91.8%</span></div>
+          </div>
+
+          <div class="card" style="background:rgba(139,92,246,0.05);border-color:rgba(139,92,246,0.2)"><div class="cs"></div>
+            <div style="font-family:var(--fm);font-size:8px;letter-spacing:1.5px;color:var(--violet);text-transform:uppercase;margin-bottom:8px">NEXUS STRATEGIC NOTE — TODAY</div>
+            <div style="font-size:12px;color:var(--ts);line-height:1.65">Kano gas supply pressure 12% below optimal. Sokoto solar reserve (800 MW) pre-activated for 17:45. Evening peak projected at 10,240 MW. All systems within safe operating parameters. <strong style="color:var(--tp)">No management intervention required.</strong></div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button style="height:26px;padding:0 12px;background:var(--violet-s);border:1px solid rgba(139,92,246,0.25);border-radius:6px;font-family:var(--fm);font-size:8px;color:var(--violet);cursor:pointer;letter-spacing:1px" onclick="toast('Activation schedule confirmed by NEXUS')">CONFIRM SCHEDULE</button>
+              <button style="height:26px;padding:0 12px;background:var(--card2);border:1px solid var(--b);border-radius:6px;font-family:var(--fm);font-size:8px;color:var(--ts);cursor:pointer;letter-spacing:1px" onclick="showView('strategic')">VIEW FORECAST</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom KPI row -->
+      <div class="g5">
+        <div class="kpi"><div class="kpi-lbl">Phase 1 Progress</div><div class="kpi-val tv-gold">98.5%</div><div class="kpi-sub">10,000 MW target</div><div class="kpi-trend kt-up">↑ On schedule</div></div>
+        <div class="kpi"><div class="kpi-lbl">CO2 Offset YTD</div><div class="kpi-val tv-green">76M t</div><div class="kpi-sub">tonnes avoided</div><div class="kpi-trend kt-up">↑ $760M credit value</div></div>
+        <div class="kpi"><div class="kpi-lbl">Export Revenue</div><div class="kpi-val tv-blue">$1.24B</div><div class="kpi-sub">annual run rate</div><div class="kpi-trend kt-up">↑ +18% vs target</div></div>
+        <div class="kpi"><div class="kpi-lbl">Active Staff</div><div class="kpi-val tv-gold">8,400</div><div class="kpi-sub">across all platforms</div><div class="kpi-trend kt-na">Ops: 8,112 · Cmd: 288</div></div>
+        <div class="kpi"><div class="kpi-lbl">Fraud Prevented</div><div class="kpi-val tv-green">₦2.8B</div><div class="kpi-sub">YTD via NEXUS detection</div><div class="kpi-trend kt-up">↑ 99.1% detection rate</div></div>
+      </div>
+    </div>
+
+    <!-- ── GRID & GENERATION ── -->
+    <div id="v-grid" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Grid &amp; Generation</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="cw">
+          <div class="cw-t">Generation Mix — Live</div>
+          <div class="cw-s">Source distribution at current operating output</div>
+          <div class="ch" style="height:220px"><canvas id="cGenMix"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Phase 1 Build Progress</span></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Solar Generation (12,000 MW target)</span><span class="pl-val">4,000 MW · 33%</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:33%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Gas CCGT (10,500 MW target)</span><span class="pl-val">3,500 MW · 33%</span></div><div class="prog-track"><div class="prog-fill pf-blue" style="width:33%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Hydro Integration (4,500 MW)</span><span class="pl-val">1,500 MW · 33%</span></div><div class="prog-track"><div class="prog-fill pf-blue" style="width:33%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Wind Farms (2,100 MW target)</span><span class="pl-val">700 MW · 33%</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:33%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Smart Terminal Rollout (50M)</span><span class="pl-val">15M · 30%</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:30%"></div></div></div>
+          <div class="prog-row" style="margin-bottom:0"><div class="prog-label"><span class="pl-name">National Coverage (%)</span><span class="pl-val">Phase 1 zones · 68%</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:68%"></div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cs"></div>
+        <div class="sh"><span class="sh-t">Generation Source Register — Live Status</span><span class="sh-a" onclick="toast('Full SCADA view opening...')">Full SCADA →</span></div>
+        <table class="st">
+          <thead><tr><th>Source</th><th>Site ID</th><th>Location</th><th>Installed MW</th><th>Available MW</th><th>Efficiency</th><th>Technology</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="hl">Solar Farm 01</td><td class="mono">SOL-SOKOTO-PH1</td><td>Sokoto State</td><td>2,000</td><td class="mono" style="color:var(--green)">1,840</td><td style="color:var(--green);font-family:var(--fm)">92%</td><td>LONGi Hi-MO 6</td><td><span class="pill pill-g">Generating</span></td></tr>
+            <tr><td class="hl">Solar Farm 02</td><td class="mono">SOL-KANO-PH1</td><td>Kano State</td><td>1,500</td><td class="mono" style="color:var(--green)">1,380</td><td style="color:var(--green);font-family:var(--fm)">92%</td><td>JinkoSolar Tiger</td><td><span class="pill pill-g">Generating</span></td></tr>
+            <tr><td class="hl">CCGT Plant 01</td><td class="mono">GAS-EGBIN-T6</td><td>Lagos State</td><td>1,320</td><td class="mono" style="color:var(--gold)">921</td><td style="color:var(--gold);font-family:var(--fm)">70%</td><td>Siemens SGT-9HL</td><td><span class="pill pill-gold">Gas Low</span></td></tr>
+            <tr><td class="hl">CCGT Plant 02</td><td class="mono">GAS-GEREGU-T3</td><td>Kogi State</td><td>750</td><td class="mono" style="color:var(--green)">712</td><td style="color:var(--green);font-family:var(--fm)">95%</td><td>GE 9HA.02</td><td><span class="pill pill-g">Generating</span></td></tr>
+            <tr><td class="hl">Kainji Hydro</td><td class="mono">HYD-KAINJI-U8</td><td>Niger State</td><td>760</td><td class="mono" style="color:var(--green)">724</td><td style="color:var(--green);font-family:var(--fm)">95%</td><td>Existing + upgraded</td><td><span class="pill pill-g">Generating</span></td></tr>
+            <tr><td class="hl">Zungeru Hydro</td><td class="mono">HYD-ZUNGERU-U4</td><td>Niger State</td><td>700</td><td class="mono" style="color:var(--green)">665</td><td style="color:var(--green);font-family:var(--fm)">95%</td><td>Hydropower turbine</td><td><span class="pill pill-g">Generating</span></td></tr>
+            <tr><td class="hl">Jos Wind Farm</td><td class="mono">WND-JOS-F1</td><td>Plateau State</td><td>350</td><td class="mono" style="color:var(--green)">318</td><td style="color:var(--green);font-family:var(--fm)">91%</td><td>Vestas V150-4.5</td><td><span class="pill pill-g">Generating</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── FINANCIAL ── -->
+    <div id="v-financial" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Financial Performance</div>
+      <div class="g5" style="margin-bottom:14px">
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--gold)"></div><div class="kpi-lbl">Revenue YTD</div><div class="kpi-val tv-gold">₦1.42T</div><div class="kpi-sub">vs ₦1.31T target</div><div class="kpi-trend kt-up">↑ +8.4% ahead</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Collection Rate</div><div class="kpi-val tv-green">95%</div><div class="kpi-sub">vs 94% target</div><div class="kpi-trend kt-up">↑ Exceeding target</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">CapEx Deployed</div><div class="kpi-val tv-blue">$9.8B</div><div class="kpi-sub">of $18B Phase 1</div><div class="kpi-trend kt-na">→ 54% utilised</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--gold)"></div><div class="kpi-lbl">Export Revenue</div><div class="kpi-val tv-gold">$1.24B</div><div class="kpi-sub">annual run rate</div><div class="kpi-trend kt-up">↑ +18% vs plan</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Phase 1 IRR</div><div class="kpi-val tv-green">22.4%</div><div class="kpi-sub">unlevered estimate</div><div class="kpi-trend kt-up">↑ Above 18% target</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="cw">
+          <div class="cw-t">Monthly Revenue vs Target (₦ Billion)</div>
+          <div class="cw-s">Full year · AMARA Grid Phase 1 operations</div>
+          <div class="ch" style="height:200px"><canvas id="cRevenue"></canvas></div>
+        </div>
+        <div class="cw">
+          <div class="cw-t">Monthly Collection Rate vs Target (%)</div>
+          <div class="cw-s">% of billed revenue successfully collected via AMARA platforms</div>
+          <div class="ch" style="height:200px"><canvas id="cCollection"></canvas></div>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Capital Expenditure by Category &amp; Phase</span></div>
+          <div class="ch" style="height:180px"><canvas id="cCapex"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Revenue Breakdown — Sources</span></div>
+          <div class="dr"><span class="drl">Domestic Residential (Band A–E)</span><span class="drv dv-gold">₦820B YTD (58%)</span></div>
+          <div class="dr"><span class="drl">Commercial &amp; Industrial</span><span class="drv dv-gold">₦340B YTD (24%)</span></div>
+          <div class="dr"><span class="drl">Enterprise / Government</span><span class="drv dv-gold">₦180B YTD (13%)</span></div>
+          <div class="dr"><span class="drl">ECOWAS Export</span><span class="drv dv-gr">₦80B YTD (5%)</span></div>
+          <div class="dr"><span class="drl">Carbon Credits</span><span class="drv dv-b">₦58B YTD (4%)</span></div>
+          <div class="dr" style="border-bottom:none;padding-top:12px">
+            <span class="drl" style="font-weight:600;color:var(--tp)">Total Revenue YTD</span>
+            <span class="drv" style="font-size:16px;color:var(--gold)">₦1.42T</span>
+          </div>
+          <div style="margin-top:14px">
+            <button class="tb-btn" style="width:100%;height:34px" onclick="toast('Generating investor Q4 report — PDF ready in 30s')">Generate Investor Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ENVIRONMENTAL ── -->
+    <div id="v-environment" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Environmental Performance</div>
+      <div class="g4" style="margin-bottom:14px">
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">CO2 Avoided YTD</div><div class="kpi-val tv-green">76M t</div><div class="kpi-sub">vs diesel baseline</div><div class="kpi-trend kt-up">↑ 3.5B tree equivalent</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--blue)"></div><div class="kpi-lbl">Carbon Credits</div><div class="kpi-val tv-blue">$760M</div><div class="kpi-sub">accrued value YTD</div><div class="kpi-trend kt-up">↑ At $10/tonne avg</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--green)"></div><div class="kpi-lbl">Clean Energy %</div><div class="kpi-val tv-green">63%</div><div class="kpi-sub">solar + hydro + wind</div><div class="kpi-trend kt-up">↑ +28% vs grid baseline</div></div>
+        <div class="kpi"><div class="kpi-top-bar" style="background:var(--gold)"></div><div class="kpi-lbl">Diesel Eliminated</div><div class="kpi-val tv-gold">12B L</div><div class="kpi-sub">litres/yr avoided</div><div class="kpi-trend kt-up">↑ $14B market displaced</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="cw">
+          <div class="cw-t">Quarterly CO2 Avoided &amp; Carbon Credit Revenue</div>
+          <div class="cw-s">Million tonnes CO2 avoided vs USD Million in carbon credits accrued</div>
+          <div class="ch" style="height:200px"><canvas id="cCO2"></canvas></div>
+          <div style="margin-top:10px;font-family:var(--fm);font-size:9px;color:var(--tm)">Source: AMARA Environmental Monitoring System · NEXUS verified · IEA baseline 2024</div>
+        </div>
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Nigeria NDC Contribution</span></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">NDC 2030 Emissions Target (-47%)</span><span class="pl-val">31% achieved</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:66%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Renewable Energy Mix Target (40%)</span><span class="pl-val">63% achieved</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:100%"></div></div></div>
+          <div class="prog-row" style="margin-bottom:16px"><div class="prog-label"><span class="pl-name">Energy Access Target (75% pop.)</span><span class="pl-val">72% current</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:96%"></div></div></div>
+          <div class="co co-green"><div class="co-lbl">ESG Reporting Status</div><div class="co-txt">AMARA is on track to exceed Nigeria's 2030 NDC targets across all three indicators. <strong>Renewable energy mix has already surpassed the 40% target at 63%</strong> — four years ahead of schedule. Carbon credit programme registered with Verra VCS. Q4 ESG report ready for investor distribution.</div></div>
+          <div class="co co-blue" style="margin-top:12px"><div class="co-lbl">Agrivoltaic Programme</div><div class="co-txt">32 solar farm sites operating agrivoltaic co-location. Average crop yield improvement: <strong>+23% from shade benefit</strong>. 180,000 hectares of farming land preserved alongside solar generation. Programme certified under CSAF standards.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STAFF & OPS ── -->
+    <div id="v-staff" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Staff &amp; Operations</div>
+      <div class="g4" style="margin-bottom:14px">
+        <div class="kpi"><div class="kpi-lbl">Total Staff</div><div class="kpi-val tv-gold">8,400</div><div class="kpi-sub">across 36 states</div><div class="kpi-trend kt-up">↑ +1,200 hired Q4</div></div>
+        <div class="kpi"><div class="kpi-lbl">Tickets Resolved Today</div><div class="kpi-val tv-green">148</div><div class="kpi-sub">of 168 opened</div><div class="kpi-trend kt-up">↑ 88% resolution rate</div></div>
+        <div class="kpi"><div class="kpi-lbl">AI Auto-Resolution</div><div class="kpi-val tv-blue">68%</div><div class="kpi-sub">P3/P4 without human</div><div class="kpi-trend kt-up">↑ Saves 3,200 staff-hours/wk</div></div>
+        <div class="kpi"><div class="kpi-lbl">Customer Satisfaction</div><div class="kpi-val tv-green">4.7/5</div><div class="kpi-sub">weekly NPS average</div><div class="kpi-trend kt-up">↑ +0.4 vs pre-AMARA</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Staff Distribution by Function</span></div>
+          <div class="dr"><span class="drl">Field Technical Teams</span><span class="drv dv-gold">5,000 (59.5%)</span></div>
+          <div class="dr"><span class="drl">Smart Terminal Technicians</span><span class="drv dv-blue">1,800 (21.4%)</span></div>
+          <div class="dr"><span class="drl">Customer Experience (AI-augmented)</span><span class="drv dv-gr">500 (6.0%)</span></div>
+          <div class="dr"><span class="drl">Grid Control Room Operators</span><span class="drv dv-gold">400 (4.8%)</span></div>
+          <div class="dr"><span class="drl">NEXUS Engineering Team</span><span class="drv dv-blue">200 (2.4%)</span></div>
+          <div class="dr"><span class="drl">Compliance &amp; Fraud Team</span><span class="drv dv-gr">200 (2.4%)</span></div>
+          <div class="dr" style="border-bottom:none"><span class="drl">Management &amp; Executive</span><span class="drv dv-gold">300 (3.5%)</span></div>
+        </div>
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">Nigerian Talent Ratio</span></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Field Engineers (Nigerian)</span><span class="pl-val">98%</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:98%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Software / Platform Engineers</span><span class="pl-val">84%</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:84%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">AI / ML Engineers</span><span class="pl-val">61%</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:61%"></div></div></div>
+          <div class="prog-row"><div class="prog-label"><span class="pl-name">Senior Management</span><span class="pl-val">92%</span></div><div class="prog-track"><div class="prog-fill pf-green" style="width:92%"></div></div></div>
+          <div class="prog-row" style="margin-bottom:0"><div class="prog-label"><span class="pl-name">SCADA / Control Engineers</span><span class="pl-val">73%</span></div><div class="prog-track"><div class="prog-fill pf-gold" style="width:73%"></div></div></div>
+          <div class="co co-gold" style="margin-top:14px"><div class="co-lbl">Talent Development</div><div class="co-txt">Knowledge transfer mandate: every international specialist trains 3 Nigerian counterparts. On track for 90% Nigerian staffing by Phase 2 completion. 2,400 staff completed AMARA Grid certification this quarter.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXPORT & TRADE ── -->
+    <div id="v-export" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Export &amp; Trade — ECOWAS Power Pool</div>
+      <div class="g4" style="margin-bottom:14px">
+        <div class="kpi"><div class="kpi-lbl">Total Export MW</div><div class="kpi-val tv-gold">1,240</div><div class="kpi-sub">live transmission</div><div class="kpi-trend kt-up">↑ +240 MW this month</div></div>
+        <div class="kpi"><div class="kpi-lbl">Export Revenue Run Rate</div><div class="kpi-val tv-green">$1.24B</div><div class="kpi-sub">annual basis</div><div class="kpi-trend kt-up">↑ +18% vs Q3</div></div>
+        <div class="kpi"><div class="kpi-lbl">Countries Served</div><div class="kpi-val tv-blue">4</div><div class="kpi-sub">Benin, Togo, Niger, Chad</div><div class="kpi-trend kt-na">→ Ghana by Phase 2</div></div>
+        <div class="kpi"><div class="kpi-lbl">SLA Compliance</div><div class="kpi-val tv-green">99.4%</div><div class="kpi-sub">uptime to all partners</div><div class="kpi-trend kt-up">↑ Above 98% contract min</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;margin-bottom:14px">
+        <div class="exp-card">
+          <div class="ec-flag">🇧🇯🇹🇬</div>
+          <div class="ec-name">Benin &amp; Togo</div>
+          <div class="ec-mw">620 MW</div>
+          <div class="ec-rev">$248M / year · 330kV DC link</div>
+          <div class="ec-bar"><div class="ec-fill" style="width:78%;background:var(--green)"></div></div>
+          <div class="ec-sla" style="color:var(--green)">SLA: 99.8% ✓</div>
+        </div>
+        <div class="exp-card">
+          <div class="ec-flag">🇳🇪🇹🇩</div>
+          <div class="ec-name">Niger &amp; Chad</div>
+          <div class="ec-mw">620 MW</div>
+          <div class="ec-rev">$248M / year · 330kV AC link</div>
+          <div class="ec-bar"><div class="ec-fill" style="width:62%;background:var(--blue)"></div></div>
+          <div class="ec-sla" style="color:var(--green)">SLA: 99.1% ✓</div>
+        </div>
+        <div class="exp-card" style="opacity:0.6;border-style:dashed">
+          <div class="ec-flag">🇬🇭</div>
+          <div class="ec-name">Ghana</div>
+          <div class="ec-mw" style="color:var(--ts)">Planned</div>
+          <div class="ec-rev" style="color:var(--tm)">Target: 1,500 MW · Phase 2</div>
+          <div class="ec-bar"><div class="ec-fill" style="width:15%;background:var(--ts)"></div></div>
+          <div class="ec-sla" style="color:var(--gold)">Contract: In negotiation</div>
+        </div>
+        <div class="exp-card" style="opacity:0.6;border-style:dashed">
+          <div class="ec-flag">🇨🇮</div>
+          <div class="ec-name">Côte d'Ivoire</div>
+          <div class="ec-mw" style="color:var(--ts)">Planned</div>
+          <div class="ec-rev" style="color:var(--tm)">Target: 1,000 MW · Phase 3</div>
+          <div class="ec-bar"><div class="ec-fill" style="width:5%;background:var(--ts)"></div></div>
+          <div class="ec-sla" style="color:var(--tm)">Status: Feasibility study</div>
+        </div>
+      </div>
+      <div class="co co-gold"><div class="co-lbl">WAPP Strategic Position</div><div class="co-txt">AMARA's export programme formally positions Nigeria as the anchor generation nation of the West African Power Pool (WAPP). Current export capacity of 1,240 MW is projected to reach <strong>5,000 MW by Phase 3 completion</strong>, generating $1.5–2.2B annually. This transforms the investment thesis from domestic utility to continental infrastructure — fundamentally de-risking the return profile for long-term investors.</div></div>
+    </div>
+
+    <!-- ── STRATEGIC INTELLIGENCE ── -->
+    <div id="v-strategic" class="view">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:2px;color:var(--tp);margin-bottom:14px">Strategic Intelligence — NEXUS Forecasts</div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="cw">
+          <div class="cw-t">10-Year Demand vs AMARA Capacity vs Export (MW)</div>
+          <div class="cw-s">NEXUS population-modelled demand at 2.4% annual growth · IEA Africa Outlook 2024</div>
+          <div class="ch" style="height:220px"><canvas id="cForecast"></canvas></div>
+          <div style="margin-top:10px;font-family:var(--fm);font-size:9px;color:var(--tm)">* AMARA meets demand by 2031 · Surplus enables export from 2027 · Phase 3 triggers at 85% sustained utilisation</div>
+        </div>
+        <div class="card">
+          <div class="cs"></div>
+          <div class="sh"><span class="sh-t">NEXUS Capacity Triggers</span></div>
+          <div class="co co-gold" style="margin-bottom:10px"><div class="co-lbl">Phase 2 Trigger — Already Met</div><div class="co-txt">Phase 1 sustained utilisation exceeded 85% in Q3. <strong>Phase 2 ($18B) procurement already approved.</strong> NEXUS recommendation implemented.</div></div>
+          <div class="co co-blue" style="margin-bottom:10px"><div class="co-lbl">Phase 3 Trigger — Projected Q2 2028</div><div class="co-txt">Phase 2 is projected to hit 85% sustained utilisation by Q2 2028. NEXUS recommends Phase 3 procurement initiation by Q4 2027 to avoid supply gap.</div></div>
+          <div class="co co-green"><div class="co-lbl">Export Capacity Recommendation</div><div class="co-txt">NEXUS projects Phase 2 surplus of 3,500 MW by 2030. Recommends pre-negotiating export agreements with Ghana and Côte d'Ivoire now to guarantee offtake before capacity is built.</div></div>
+          <div style="margin-top:14px;display:flex;gap:8px">
+            <button class="tb-btn" style="flex:1;height:32px" data-dual-auth="Phase 3 procurement initiation — $18B" onclick="event.stopPropagation()">Approve Phase 3 Initiation</button>
+            <button class="tb-btn" style="flex:1;height:32px" onclick="toast('NEXUS 20-year model downloaded')">Download 20yr Model</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cs"></div>
+        <div class="sh"><span class="sh-t">NEXUS 5-Year Risk Register</span></div>
+        <table class="st">
+          <thead><tr><th>Risk</th><th>Category</th><th>Probability</th><th>Impact</th><th>NEXUS Mitigation</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="hl">Gas supply shortfall</td><td>Generation</td><td style="color:var(--gold);font-family:var(--fm)">Medium</td><td style="color:var(--gold);font-family:var(--fm)">High</td><td>Solar reserve pre-activation protocol. Dual-source contracts with 3 gas suppliers.</td><td><span class="pill pill-gold">Monitored</span></td></tr>
+            <tr><td class="hl">Cybersecurity breach</td><td>Technology</td><td style="color:var(--green);font-family:var(--fm)">Low</td><td style="color:var(--red);font-family:var(--fm)">Critical</td><td>Zero-trust architecture. Air-gapped Command Centre. 24/7 red team monitoring. IEC 62351 compliance.</td><td><span class="pill pill-g">Controlled</span></td></tr>
+            <tr><td class="hl">Naira depreciation</td><td>Financial</td><td style="color:var(--gold);font-family:var(--fm)">Medium</td><td style="color:var(--gold);font-family:var(--fm)">Medium</td><td>USD-denominated export contracts. Carbon credits in USD. Green bond hedging facility.</td><td><span class="pill pill-gold">Hedged</span></td></tr>
+            <tr><td class="hl">Regulatory tariff freeze</td><td>Political</td><td style="color:var(--gold);font-family:var(--fm)">Medium</td><td style="color:var(--gold);font-family:var(--fm)">High</td><td>Multi-party offtake agreements. Cost-of-service tariff structure in NERC licence. Export revenue buffer.</td><td><span class="pill pill-gold">Monitored</span></td></tr>
+            <tr><td class="hl">Solar panel supply delay</td><td>Procurement</td><td style="color:var(--gold);font-family:var(--fm)">Medium</td><td style="color:var(--green);font-family:var(--fm)">Low</td><td>3 approved alternative suppliers. 6-month inventory buffer policy. Direct factory contracts with LONGi &amp; Jinko.</td><td><span class="pill pill-g">Mitigated</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- end cmd-main -->
+</div><!-- end cmd-main-area -->
+
+</div><!-- end cmd-layout -->
+
+<!-- REPORT MODAL -->
+<div id="modal-report" class="modal-ov">
+  <div class="modal-box">
+    <div class="mb-title">Generate Report</div>
+    <div class="mb-row report-item" data-report="Q4 Investor Report">
+      <span class="mb-icon">📊</span>
+      <div><div class="mb-lbl">Q4 Investor Report</div><div class="mb-sub">Revenue, uptime, social impact, phase milestones — board-ready PDF</div></div>
+      <span class="mb-arrow">→</span>
+    </div>
+    <div class="mb-row report-item" data-report="Environmental ESG Report">
+      <span class="mb-icon">🌱</span>
+      <div><div class="mb-lbl">Environmental ESG Report</div><div class="mb-sub">CO2 offset, carbon credits, NDC contribution, agrivoltaic metrics</div></div>
+      <span class="mb-arrow">→</span>
+    </div>
+    <div class="mb-row report-item" data-report="Grid Performance Report">
+      <span class="mb-icon">⚡</span>
+      <div><div class="mb-lbl">Grid Performance Report</div><div class="mb-sub">Uptime, generation efficiency, fault stats, NEXUS performance metrics</div></div>
+      <span class="mb-arrow">→</span>
+    </div>
+    <div class="mb-row report-item" data-report="Export &amp; WAPP Status Report">
+      <span class="mb-icon">🌍</span>
+      <div><div class="mb-lbl">Export &amp; WAPP Status Report</div><div class="mb-sub">Partner SLAs, MW delivered, revenue by country, Phase 2 pipeline</div></div>
+      <span class="mb-arrow">→</span>
+    </div>
+    <div class="mb-row report-item" data-report="Phase Progress Report">
+      <span class="mb-icon">📋</span>
+      <div><div class="mb-lbl">Phase Progress Report</div><div class="mb-sub">CapEx deployment, MW commissioned, terminal rollout, timeline vs plan</div></div>
+      <span class="mb-arrow">→</span>
+    </div>
+    <button id="modal-report-close" style="width:100%;height:36px;margin-top:8px;background:var(--card2);border:1px solid var(--b);border-radius:9px;color:var(--ts);font-family:var(--fm);font-size:10px;cursor:pointer;letter-spacing:1px">CANCEL</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="cmd-toast">Action confirmed</div>
+
+<script>
+
+try {
+  Chart.defaults.color='#475569';
+  Chart.defaults.borderColor='rgba(255,255,255,0.05)';
+  Chart.defaults.font.family='JetBrains Mono';
+  Chart.defaults.font.size=9;
+  const TT={backgroundColor:'rgba(3,5,12,0.97)',borderColor:'rgba(245,158,11,0.2)',borderWidth:1,padding:8};
+
+  // Revenue projection
+  new Chart(document.getElementById('cRevenue'),{
+    type:'line',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[
+        {label:'Revenue (₦B)',data:[84,91,88,96,102,108,115,112,119,124,118,132],
+          borderColor:'#F59E0B',backgroundColor:'rgba(245,158,11,0.06)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},
+        {label:'Target (₦B)',data:[90,90,90,100,100,100,110,110,110,120,120,120],
+          borderColor:'rgba(255,255,255,0.2)',fill:false,tension:0,pointRadius:0,borderWidth:1.5,borderDash:[4,4]}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#94A3B8',boxWidth:10,padding:10}},tooltip:TT},
+      scales:{x:{grid:{display:false},ticks:{color:'#475569'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',callback:v=>'₦'+v+'B'}}}}
+  });
+
+  // Generation mix donut
+  new Chart(document.getElementById('cGenMix'),{
+    type:'doughnut',
+    data:{
+      labels:['Solar (41%)','Gas (34%)','Hydro (15%)','Wind (7%)','Other (3%)'],
+      datasets:[{data:[41,34,15,7,3],
+        backgroundColor:['#F59E0B','#3B82F6','#00B4FF','#10B981','#6B7280'],
+        borderColor:'rgba(3,5,12,0.8)',borderWidth:4,hoverOffset:8}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
+      plugins:{legend:{position:'right',labels:{color:'#94A3B8',boxWidth:10,padding:10,font:{size:10}}},tooltip:TT}}
+  });
+
+  // CO2 offset
+  new Chart(document.getElementById('cCO2'),{
+    type:'bar',
+    data:{
+      labels:['Q1','Q2','Q3','Q4'],
+      datasets:[
+        {label:'CO2 Avoided (M tonnes)',data:[16.2,18.4,19.1,22.3],
+          backgroundColor:(ctx)=>{const g=ctx.chart.ctx.createLinearGradient(0,0,0,200);g.addColorStop(0,'rgba(0,229,160,0.8)');g.addColorStop(1,'rgba(0,229,160,0.15)');return g},
+          borderRadius:4,borderWidth:0},
+        {label:'Carbon Credits (M USD)',data:[12.4,14.1,14.6,17.1],
+          backgroundColor:'rgba(0,180,255,0.5)',borderRadius:4,borderWidth:0}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#94A3B8',boxWidth:10,padding:10}},tooltip:TT},
+      scales:{x:{grid:{display:false},ticks:{color:'#475569'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569'}}}}
+  });
+
+  // Capacity forecast
+  new Chart(document.getElementById('cForecast'),{
+    type:'line',
+    data:{
+      labels:['2025','2026','2027','2028','2029','2030','2031','2032','2033','2034','2035'],
+      datasets:[
+        {label:'Demand Projection (MW)',data:[30500,31800,33200,34700,36300,38100,39800,41200,43000,44800,46500],
+          borderColor:'#00B4FF',backgroundColor:'rgba(0,180,255,0.05)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},
+        {label:'AMARA Capacity (MW)',data:[5100,8000,12000,16000,20000,25000,28000,30000,32000,34000,36000],
+          borderColor:'#00E5A0',backgroundColor:'rgba(0,229,160,0.06)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},
+        {label:'Export Capacity (MW)',data:[0,0,500,1000,1500,2500,3500,4500,5000,5000,5000],
+          borderColor:'#F59E0B',fill:false,tension:0.4,pointRadius:2,borderWidth:1.5,borderDash:[4,4]}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#94A3B8',boxWidth:10,padding:12}},tooltip:TT},
+      scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',callback:v=>v.toLocaleString()+' MW'}}}}
+  });
+
+  // Phase capex
+  new Chart(document.getElementById('cCapex'),{
+    type:'bar',
+    data:{
+      labels:['Solar Gen','Gas Gen','Wind/Hydro','Transmission','Distribution','Smart Meters','NEXUS','Contingency'],
+      datasets:[
+        {label:'Phase 1 ($B)',data:[6.0,4.5,2.0,3.0,3.5,1.5,0.5,1.5],backgroundColor:'rgba(245,158,11,0.75)',borderRadius:3,borderWidth:0},
+        {label:'Phase 2 ($B)',data:[6.0,4.5,2.5,3.0,3.5,1.5,0.5,1.5],backgroundColor:'rgba(245,158,11,0.4)',borderRadius:3,borderWidth:0},
+        {label:'Phase 3 ($B)',data:[6.0,4.5,2.5,2.0,3.0,1.5,0.5,1.5],backgroundColor:'rgba(245,158,11,0.18)',borderRadius:3,borderWidth:0}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#94A3B8',boxWidth:10,padding:10}},tooltip:{...TT,mode:'index',intersect:false,callbacks:{label:c=>' $'+c.parsed.y+'B'}}},
+      scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#475569',font:{size:8}}},
+        y:{stacked:true,grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',callback:v=>'$'+v+'B'}}}}
+  });
+
+  // Collection rate
+  new Chart(document.getElementById('cCollection'),{
+    type:'line',
+    data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      datasets:[
+        {label:'Collection Rate %',data:[82,84,86,88,90,91,92,93,94,95,95,96],
+          borderColor:'#00E5A0',backgroundColor:'rgba(0,229,160,0.06)',fill:true,tension:0.4,pointRadius:2,borderWidth:2},
+        {label:'Target %',data:[90,90,90,90,90,90,92,92,92,94,94,94],
+          borderColor:'rgba(255,255,255,0.2)',fill:false,tension:0,pointRadius:0,borderWidth:1,borderDash:[4,4]}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{labels:{color:'#94A3B8',boxWidth:10,padding:10}},tooltip:TT},
+      scales:{x:{grid:{display:false},ticks:{color:'#475569'}},
+        y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#475569',callback:v=>v+'%'},min:75,max:100}}}
+  });
+
+} catch(e){ console.warn('Chart error:',e); }
+
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nv').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('v-' + id);
+  const n = document.querySelector('[data-view="' + id + '"]');
+  if(v) v.classList.add('active');
+  if(n) n.classList.add('active');
+}
+document.querySelectorAll('.nv[data-view]').forEach(item => {
+  item.onclick = () => showView(item.dataset.view);
+});
+
+// Live clock
+function tick() {
+  const now = new Date();
+  const el = document.getElementById('cmd-clock');
+  if(el) el.textContent = now.toLocaleTimeString('en-GB');
+}
+tick(); setInterval(tick, 1000);
+
+// Live MW simulation
+let mw = 9847;
+setInterval(() => {
+  mw += Math.floor(Math.random() * 60 - 30);
+  mw = Math.max(9500, Math.min(10200, mw));
+  const el = document.getElementById('live-mw');
+  if(el) el.textContent = mw.toLocaleString();
+}, 6000);
+
+// Live revenue counter
+let rev = 18.4;
+setInterval(() => {
+  rev += 0.1;
+  const el = document.getElementById('live-rev');
+  if(el) el.textContent = '₦' + rev.toFixed(1) + 'B';
+}, 8000);
+
+// Toast
+function toast(msg) {
+  const t = document.getElementById('cmd-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Report modal
+document.getElementById('btn-report').onclick = () =>
+  document.getElementById('modal-report').classList.add('open');
+document.getElementById('modal-report-close').onclick = () =>
+  document.getElementById('modal-report').classList.remove('open');
+document.querySelectorAll('.report-item').forEach(item => {
+  item.onclick = function() {
+    document.getElementById('modal-report').classList.remove('open');
+    toast('Generating ' + this.dataset.report + ' — PDF ready in 30 seconds');
+  };
+});
+
+// Dual-auth simulation
+document.querySelectorAll('[data-dual-auth]').forEach(btn => {
+  btn.onclick = function() {
+    const action = this.dataset.dualAuth;
+    const confirmed = confirm('DUAL AUTHORISATION REQUIRED\n\nThis action requires approval from a second management-level account.\n\nAction: ' + action + '\n\nSimulate second authorisation?');
+    if(confirmed) toast('Dual authorisation confirmed — ' + action + ' approved');
+  };
+});
+
+</script>
+</body>
+</html>
